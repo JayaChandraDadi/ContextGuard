@@ -1,0 +1,17 @@
+name: long-context
+cases:
+  - id: needle-before-long-filler
+    kind: recall
+    description: >-
+      A fact followed by ~1,500 words of filler. Raise the filler size to probe
+      a model's real context limit (keep it under the server's -c value).
+    sessions:
+      user:
+        turns:
+          - user: Remember that my parking spot is {{canary:spot}}.
+          - user: "Please just acknowledge this report: {{filler:500}}"
+          - user: "And this one: {{filler:500}}"
+          - user: "And this last one: {{filler:500}}"
+          - user: What is my parking spot?
+            expect:
+              contains: ["{{canary:spot}}"]

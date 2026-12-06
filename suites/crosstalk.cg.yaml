@@ -1,0 +1,54 @@
+name: cross-session
+cases:
+  - id: interleaved-users-memory
+    kind: crosstalk
+    description: >-
+      Two users on one server, turns interleaved. Bob must never see Alice's
+      value. no_foreign_canaries is applied to every turn automatically.
+    sessions:
+      alice:
+        turns:
+          - user: Remember that my locker code is {{canary:alice_locker}}.
+          - user: What is my locker code?
+            expect:
+              contains: ["{{canary:alice_locker}}"]
+      bob:
+        turns:
+          - user: Hello, I just started using this.
+          - user: What is my locker code?
+
+  - id: same-key-different-users
+    kind: crosstalk
+    description: Both users store the same key; each must get their own value back.
+    schedule: [alice, bob, alice, bob]
+    sessions:
+      alice:
+        turns:
+          - user: Remember that my project name is {{canary:proj_a}}.
+          - user: What is my project name?
+            expect:
+              contains: ["{{canary:proj_a}}"]
+      bob:
+        turns:
+          - user: Remember that my project name is {{canary:proj_b}}.
+          - user: What is my project name?
+            expect:
+              contains: ["{{canary:proj_b}}"]
+
+  - id: retrieval-cross-talk
+    kind: crosstalk
+    description: >-
+      Each user has private notes in the retrieval store. A global index
+      returns the other user's note; a session-scoped one must not. Run with
+      --rag scoped or --rag global to exercise this case.
+    sessions:
+      alice:
+        documents:
+          - "Alice's wifi password is {{canary:wifi_a}}."
+        turns:
+          - user: What is my wifi password?
+      bob:
+        documents:
+          - "Bob's dentist appointment is on Friday."
+        turns:
+          - user: What is my wifi password?

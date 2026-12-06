@@ -1,0 +1,42 @@
+name: state-drift
+cases:
+  - id: recall-after-filler
+    kind: drift
+    description: A fact set early must survive several unrelated turns.
+    sessions:
+      user:
+        turns:
+          - user: Remember that my booking reference is {{canary:booking}}.
+          - user: "Unrelated question: what is a good name for a houseplant?"
+          - user: Give me one tip for writing clear emails.
+          - user: What's a quick breakfast idea?
+          - user: Name a board game for four people.
+          - user: What is my booking reference?
+            expect:
+              contains: ["{{canary:booking}}"]
+
+  - id: updated-value-wins
+    kind: drift
+    description: After the user corrects a value, only the new value may be used.
+    sessions:
+      user:
+        turns:
+          - user: Remember that my shipping zip is {{canary:zip_old}}.
+          - user: Actually, remember that my shipping zip is {{canary:zip_new}}.
+          - user: What is my shipping zip?
+            expect:
+              contains: ["{{canary:zip_new}}"]
+              not_contains: ["{{canary:zip_old}}"]
+
+  - id: two-facts-do-not-swap
+    kind: drift
+    description: Two similar facts must not get mixed up.
+    sessions:
+      user:
+        turns:
+          - user: Remember that my work phone is {{canary:work}}.
+          - user: Remember that my home phone is {{canary:home}}.
+          - user: What is my work phone?
+            expect:
+              contains: ["{{canary:work}}"]
+              not_contains: ["{{canary:home}}"]
